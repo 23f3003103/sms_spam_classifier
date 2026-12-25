@@ -15,7 +15,7 @@
           <span class="brand-icon" aria-hidden="true">S</span>
           <span>sms<span class="brand-light">shield</span></span>
         </a>
-        <span class="model-status"><span class="status-dot"></span> Model ready</span>
+        <span class="model-status{{ '' if model_ready else ' is-unavailable' }}"{% if status_reason %} title="{{ status_reason }}"{% endif %}><span class="status-dot"></span> {{ 'Model ready' if model_ready else 'Setup required' }}</span>
       </header>
 
       <section class="hero" aria-labelledby="page-title">
@@ -28,7 +28,7 @@
         <form id="classifier-form">
           <div class="field-heading">
             <label for="message">Your message</label>
-            <span class="privacy-note"><span aria-hidden="true">⌑</span> Your message stays on this device</span>
+            <span class="privacy-note"><span aria-hidden="true">⌑</span> Checked on this app server</span>
           </div>
           <textarea
             id="message"

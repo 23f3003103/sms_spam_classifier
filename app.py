@@ -1,5 +1,4 @@
 import pickle
-import string
 from functools import lru_cache
 from pathlib import Path
 
@@ -7,6 +6,8 @@ import nltk
 from flask import Flask, jsonify, render_template, request
 from nltk.corpus import stopwords
 from nltk.stem.porter import PorterStemmer
+from sklearn.exceptions import NotFittedError
+from sklearn.utils.validation import check_is_fitted
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -53,16 +54,40 @@ def preprocess_text(message):
     words = [
         token
         for token in tokens
-        if token.isalnum()
-        and token not in ignored_words
-        and token not in string.punctuation
+        if token.isalnum() and token not in ignored_words
     ]
     return " ".join(stemmer.stem(word) for word in words)
 
 
+def _check_readiness():
+    try:
+        check_is_fitted(vectorizer)
+    except NotFittedError:
+        return False, "The vectorizer is not fitted. Re-run SMS_Spam_Classifier.ipynb to generate vectorizer.pkl."
+
+    try:
+        check_is_fitted(model)
+    except NotFittedError:
+        return False, "The model is not fitted. Re-run SMS_Spam_Classifier.ipynb to generate a fitted model.pkl."
+
+    try:
+        nltk.data.find("tokenizers/punkt")
+        nltk.data.find("tokenizers/punkt_tab")
+        nltk.data.find("corpora/stopwords")
+    except LookupError:
+        return False, "NLTK data is missing. Run: python -m nltk.downloader punkt punkt_tab stopwords"
+
+    return True, None
+
+
 @app.get("/")
 def index():
-    return render_template("index.html")
+    model_ready, status_reason = _check_readiness()
+    return render_template(
+        "index.html",
+        model_ready=model_ready,
+        status_reason=status_reason,
+    )
 
 
 @app.post("/api/predict")
@@ -84,9 +109,14 @@ def predict():
     except RuntimeError as error:
         return jsonify(error=str(error)), 503
 
-    features = vectorizer.transform([transformed_message])
-    predicted_class = int(model.predict(features)[0])
-    probabilities = model.predict_proba(features)[0]
+    try:
+        features = vectorizer.transform([transformed_message])
+        predicted_class = int(model.predict(features)[0])
+        probabilities = model.predict_proba(features)[0]
+    except NotFittedError:
+        return jsonify(
+            error="The classifier model is not fitted yet. Retrain and save model.pkl from SMS_Spam_Classifier.ipynb."
+        ), 503
     class_probabilities = {
         int(class_label): float(probability)
         for class_label, probability in zip(model.classes_, probabilities)

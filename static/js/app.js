@@ -27,6 +27,17 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!form.reportValidity()) return;
 
+  if (!messageInput.value.trim()) {
+    result.className = "result is-error";
+    resultIcon.textContent = "!";
+    resultKicker.textContent = "Unable to check";
+    resultTitle.textContent = "Message is empty";
+    resultDetail.textContent = "Enter a message to check.";
+    confidence.hidden = true;
+    result.hidden = false;
+    return;
+  }
+
   checkButton.disabled = true;
   checkButton.querySelector("span:first-child").textContent = "Checking...";
   result.hidden = true;
@@ -37,10 +48,16 @@ form.addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: messageInput.value }),
     });
-    const data = await response.json();
+    const contentType = response.headers.get("content-type") || "";
+    const data = contentType.includes("application/json")
+      ? await response.json()
+      : null;
 
     if (!response.ok) {
-      throw new Error(data.error || "The message could not be checked.");
+      throw new Error(data?.error || `The message could not be checked (HTTP ${response.status}).`);
+    }
+    if (!data) {
+      throw new Error("The server returned an unexpected response.");
     }
 
     const isSpam = data.prediction === "spam";
