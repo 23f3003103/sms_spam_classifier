@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>SMS Shield — Spam Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="SMS Shield home">
+          <span class="brand-icon" aria-hidden="true">S</span>
+          <span>sms<span class="brand-light">shield</span></span>
+        </a>
+        <span class="model-status"><span class="status-dot"></span> Model ready</span>
+      </header>
+
+      <section class="hero" aria-labelledby="page-title">
+        <div class="eyebrow"><span></span> MESSAGE CHECKER</div>
+        <h1 id="page-title">Spot the spam.<br><span>Keep your inbox safe.</span></h1>
+        <p class="intro">Paste a text message below and let the classifier check it for spam.</p>
+      </section>
+
+      <section class="checker-card" aria-label="SMS spam checker">
+        <form id="classifier-form">
+          <div class="field-heading">
+            <label for="message">Your message</label>
+            <span class="privacy-note"><span aria-hidden="true">⌑</span> Your message stays on this device</span>
+          </div>
+          <textarea
+            id="message"
+            name="text"
+            maxlength="5000"
+            placeholder="Paste or type an SMS message here..."
+            required
+          ></textarea>
+          <div class="field-footer">
+            <span id="char-count">0 / 5000</span>
+            <button class="check-button" id="check-button" type="submit">
+              <span>Check message</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="result" id="result" role="status" aria-live="polite" hidden>
+          <div class="result-icon" id="result-icon" aria-hidden="true"></div>
+          <div class="result-copy">
+            <p class="result-kicker" id="result-kicker"></p>
+            <h2 id="result-title"></h2>
+            <p id="result-detail"></p>
+          </div>
+          <div class="confidence" id="confidence" hidden>
+            <span>Confidence</span>
+            <strong id="confidence-value"></strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="examples" aria-labelledby="examples-title">
+        <div>
+          <h2 id="examples-title">Try an example</h2>
+          <p>Tap one to fill the message box</p>
+        </div>
+        <div class="example-actions">
+          <button class="example-chip" type="button" data-message="Hey, are we still meeting for lunch today?">A normal message</button>
+          <button class="example-chip" type="button" data-message="URGENT! You have won a free prize. Call now to claim your cash reward!">A suspicious message</button>
+        </div>
+      </section>
+
+      <footer>Powered by a TF-IDF + Naive Bayes classifier</footer>
+    </main>
+  </body>
+</html>
