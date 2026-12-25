@@ -10,6 +10,7 @@ from nltk.stem.porter import PorterStemmer
 
 
 BASE_DIR = Path(__file__).resolve().parent
+nltk.data.path.insert(0, str(BASE_DIR / "nltk_data"))
 MAX_MESSAGE_LENGTH = 5000
 
 app = Flask(__name__)
